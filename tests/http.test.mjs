@@ -13,3 +13,17 @@ test('Two HTTP clients: authentication, concurrency, replay, reconnect, restart 
  const malformed=await fetch(url+'/api/v1/command',{method:'POST',headers:{Authorization:`Bearer ${a}`},body:'{bad'});assert.equal(malformed.status,400);
  assert.equal((await call('checks',b,{})).status,403);assert.equal((await fetch(url+'/diagnostics.html')).status,200);assert.equal((await fetch(url+'/server/store.mjs')).status,404);assert.equal((await fetch(url+'/shared/geometry.mjs')).status,200);
 });
+
+test('Hosted HTTPS origin works while hostile and forged forwarded origins stay rejected',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'pv-hosted-'));
+ const app=startServer({dbPath:join(dir,'world.sqlite'),port:0,host:'0.0.0.0',publicOrigin:'https://preview.example',environment:'test',keys:{alice:'hosted-key',bob:'b',visitor:'v'},quiet:true});
+ await once(app.server,'listening');t.after(async()=>{await app.close();rmSync(dir,{recursive:true,force:true});});
+ assert.equal(app.server.address().address,'0.0.0.0');
+ const url=`http://127.0.0.1:${app.server.address().port}`;
+ assert.equal((await fetch(url+'/healthz')).status,200);
+ for(const [origin,status] of [['https://preview.example',200],['https://hostile.example',403],[url,403]]){
+  const r=await fetch(url+'/api/v1/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Forwarded-Host':'hostile.example','X-Forwarded-Proto':'https'},body:JSON.stringify({actor:'alice',key:'hosted-key'})});
+  assert.equal(r.status,status);
+ }
+ assert.equal((await fetch(url+'/api/v1/world')).status,401);
+});

@@ -12,7 +12,8 @@ import {RuleError} from './authority.mjs';
 import {config} from './fixture.mjs';
 import {economyLedger} from './economy.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-export function startServer({dbPath=resolve(root,'data/development.sqlite'),port=8080,environment='development',keys,quiet=false,scenario='foundation'}={}) {
+export function startServer({dbPath=resolve(root,'data/development.sqlite'),port=8080,host='127.0.0.1',publicOrigin,environment='development',keys,quiet=false,scenario='foundation'}={}) {
+ if(publicOrigin)publicOrigin=new URL(publicOrigin).origin;
  const store=new Store(dbPath,environment,scenario),active=new Map();let checksRunning=false;
  if(!keys){const path=resolve(dirname(dbPath),'access-keys.json');
   if(existsSync(path))keys=JSON.parse(readFileSync(path));else{keys=Object.fromEntries(['alice','bob','visitor'].map(a=>[a,randomBytes(18).toString('hex')]));mkdirSync(dirname(path),{recursive:true});writeFileSync(path,JSON.stringify(keys,null,2),{mode:0o600});}
@@ -23,8 +24,9 @@ export function startServer({dbPath=resolve(root,'data/development.sqlite'),port
  const server=http.createServer(async(req,res)=>{
   try{
    res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'");
-   if(req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`)return json(res,403,{ok:false,code:'ORIGIN_REJECTED'});
+   if(req.headers.origin&&req.headers.origin!==(publicOrigin??`http://${req.headers.host}`))return json(res,403,{ok:false,code:'ORIGIN_REJECTED'});
    const url=new URL(req.url,'http://localhost');
+   if(req.method==='GET'&&url.pathname==='/healthz')return json(res,200,{ok:true,build:'four-triangle-render-1'});
    if(req.method==='POST'&&url.pathname==='/api/v1/session'){
     const b=await body(req),expected=['alice','bob','visitor'].includes(b.actor)?keys[b.actor]:undefined;
     if(typeof b.key!=='string'||!expected||Buffer.byteLength(b.key)!==Buffer.byteLength(expected)||!timingSafeEqual(Buffer.from(b.key),Buffer.from(expected)))return json(res,401,{ok:false,code:'INVALID_ACCESS_KEY'});
@@ -64,11 +66,14 @@ export function startServer({dbPath=resolve(root,'data/development.sqlite'),port
   }catch(e){json(res,e instanceof RuleError?400:500,{ok:false,code:e.code??'INTERNAL_ERROR',message:e instanceof RuleError?e.message:'See server diagnostics'});if(!(e instanceof RuleError))console.error(e);}
  });
  const interval=setInterval(()=>{try{const online=new Set([...active].filter(([,time])=>Date.now()-time<2000).map(([id])=>id));advance(store,Date.now(),online);}catch(e){console.error('SCHEDULER_FAILED',e);}},250);
- server.listen(port,'127.0.0.1',()=>{if(!quiet)console.log(JSON.stringify({status:'ready',build:'0.3.0',url:`http://127.0.0.1:${server.address().port}`,environment}));});
+ server.listen(port,host,()=>{if(!quiet)console.log(JSON.stringify({status:'ready',build:'0.3.0',url:publicOrigin??`http://${host}:${server.address().port}`,environment}));});
  return {server,store,close:()=>new Promise(resolve=>{clearInterval(interval);server.close(()=>{store.close();resolve();});server.closeAllConnections();})};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const economy=process.argv.includes('--economy'),founder=process.argv.includes('--founder');
- const app=startServer({dbPath:process.env.PV_DB??(founder?resolve(root,'data/founder/world.sqlite'):economy?resolve(root,'data/economy/world.sqlite'):undefined),port:Number(process.env.PORT??(founder?8082:economy?8081:8080)),environment:process.env.PV_ENV??'development',scenario:founder?'founder':economy?'economy':'foundation'});
+ const hosted=Boolean(process.env.RENDER_EXTERNAL_URL);
+ const keys=process.env.PV_ACCESS_KEYS_JSON?JSON.parse(process.env.PV_ACCESS_KEYS_JSON):undefined;
+ if(hosted&&(!keys||['alice','bob','visitor'].some(a=>typeof keys[a]!=='string'||keys[a].length<16)))throw new Error('Hosted test requires three access keys of at least 16 characters');
+ const app=startServer({host:process.env.PV_HOST??(hosted?'0.0.0.0':'127.0.0.1'),publicOrigin:process.env.PV_PUBLIC_ORIGIN??process.env.RENDER_EXTERNAL_URL,keys,dbPath:process.env.PV_DB??(founder?resolve(root,'data/founder/world.sqlite'):economy?resolve(root,'data/economy/world.sqlite'):undefined),port:Number(process.env.PORT??(founder?8082:economy?8081:8080)),environment:process.env.PV_ENV??'development',scenario:founder?'founder':economy?'economy':'foundation'});
  for(const sig of ['SIGTERM','SIGINT'])process.on(sig,async()=>{await app.close();process.exit();});
 }

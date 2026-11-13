@@ -89,3 +89,14 @@ The script starts its own isolated server. Evidence is written to `evidence/brow
 - `tests/`: mechanical evidence; see `evidence/test-results.json` for the actual run.
 
 Read `docs/HANDOFF.md` before continuing development. Do not treat implementation fixtures as new game canon.
+
+## Render test deployment
+
+The four-triangle candidate can run as a Node 24 web service: build `npm ci`, start `npm start`.
+Render's `RENDER_EXTERNAL_URL` enables external binding and an exact HTTPS origin check.
+Set `PV_ACCESS_KEYS_JSON` as a secret environment variable containing `alice`, `bob`, and
+`visitor` access keys (each at least 16 characters). Keys must never be committed.
+`/healthz` is a public readiness endpoint; world state still requires authentication.
+Optional overrides: `PV_HOST`, `PV_PUBLIC_ORIGIN`, `PV_DB`, and `PORT`.
+The free service uses ephemeral SQLite storage: progress can reset on restart or deploy.
+This is a protected technical preview, not a persistent production world.
