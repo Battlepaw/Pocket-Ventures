@@ -1,0 +1,21 @@
+{
+  "build": "0.3.0",
+  "status": "PASS",
+  "browser": "153.0.8010.0",
+  "checks": [
+    "Two authenticated browsers display the same isolated settlement ledger",
+    "UI production reserves real inputs; funded offer reserves payment without spending it",
+    "Dispatch creates owned cargo without prematurely crediting the buyer",
+    "Operator UI pauses actual cargo while retaining capacity and payment",
+    "Paused shipment survives restart and operator UI resumes remaining travel",
+    "Pending delivery recovers after server restart and settles payment once",
+    "Concurrent browser purchases cannot double-reserve the same treasury",
+    "Concurrent suppliers cannot fulfill one contract twice",
+    "Mobile ledger has no horizontal overflow or uncaught browser errors"
+  ],
+  "limitations": [
+    "Synthetic two-settlement prototype",
+    "No real-device testing",
+    "No physical carriers, NPC pathfinding, market pricing or theft"
+  ]
+}

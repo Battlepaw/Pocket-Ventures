@@ -1,0 +1,168 @@
+{
+  "build": "0.3.0",
+  "status": "PASS",
+  "scenario": "two-settlement-unloaded-economy",
+  "seed": 41,
+  "advancedMs": 60000,
+  "currencyBefore": 20700,
+  "currencyAfter": 20700,
+  "ledger": [
+    {
+      "id": "north",
+      "name": "Test North",
+      "stock": {
+        "wood": 6,
+        "plank": 0,
+        "iron": 400
+      },
+      "available": {
+        "wood": 6,
+        "plank": 0,
+        "iron": 400
+      },
+      "transport": {
+        "weightG": 12000,
+        "volumeMl": 60000,
+        "usedWeightG": 0,
+        "usedVolumeMl": 0
+      },
+      "pausedPlanks": 0,
+      "committedIron": 0,
+      "incomingPlanks": 0,
+      "unmetCycles": 2,
+      "shortage": 1
+    },
+    {
+      "id": "south",
+      "name": "Test South",
+      "stock": {
+        "wood": 2,
+        "plank": 0,
+        "iron": 300
+      },
+      "available": {
+        "wood": 2,
+        "plank": 0,
+        "iron": 300
+      },
+      "transport": {
+        "weightG": 12000,
+        "volumeMl": 60000,
+        "usedWeightG": 0,
+        "usedVolumeMl": 0
+      },
+      "pausedPlanks": 0,
+      "committedIron": 0,
+      "incomingPlanks": 0,
+      "unmetCycles": 4,
+      "shortage": 1
+    }
+  ],
+  "history": [
+    {
+      "version": 1,
+      "actor": "alice",
+      "type": "produce",
+      "requestId": "scenario-1",
+      "time": 1793830420295
+    },
+    {
+      "version": 2,
+      "actor": "bob",
+      "type": "postContract",
+      "requestId": "purchase",
+      "time": 1793830420295
+    },
+    {
+      "version": 3,
+      "actor": "alice",
+      "type": "dispatch",
+      "requestId": "scenario-3",
+      "time": 1793830420295
+    },
+    {
+      "type": "economy.production",
+      "id": "production:alice:scenario-1",
+      "time": 1793830422295,
+      "version": 4
+    },
+    {
+      "type": "economy.delivery",
+      "id": "shipment:alice:scenario-3",
+      "time": 1793830423295,
+      "version": 5
+    },
+    {
+      "type": "economy.consumption",
+      "id": "north",
+      "time": 1793830430295,
+      "version": 6
+    },
+    {
+      "type": "economy.consumption",
+      "id": "south",
+      "time": 1793830430295,
+      "version": 7
+    },
+    {
+      "type": "economy.consumption",
+      "id": "north",
+      "time": 1793830440295,
+      "version": 8
+    },
+    {
+      "type": "economy.consumption",
+      "id": "south",
+      "time": 1793830440295,
+      "version": 9
+    },
+    {
+      "type": "economy.consumption",
+      "id": "north",
+      "time": 1793830450295,
+      "version": 10
+    },
+    {
+      "type": "economy.consumption",
+      "id": "south",
+      "time": 1793830450295,
+      "version": 11
+    },
+    {
+      "type": "economy.consumption",
+      "id": "north",
+      "time": 1793830460295,
+      "version": 12
+    },
+    {
+      "type": "economy.consumption",
+      "id": "south",
+      "time": 1793830460295,
+      "version": 13
+    },
+    {
+      "type": "economy.consumption",
+      "id": "north",
+      "time": 1793830470295,
+      "version": 14
+    },
+    {
+      "type": "economy.consumption",
+      "id": "south",
+      "time": 1793830470295,
+      "version": 15
+    },
+    {
+      "type": "economy.consumption",
+      "id": "north",
+      "time": 1793830480295,
+      "version": 16
+    },
+    {
+      "type": "economy.consumption",
+      "id": "south",
+      "time": 1793830480295,
+      "version": 17
+    }
+  ]
+}

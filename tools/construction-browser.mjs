@@ -1,0 +1,37 @@
+import {createRequire} from 'node:module';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {once} from 'node:events';
+import assert from 'node:assert/strict';
+import {startServer} from '../server/main.mjs';
+const require=createRequire(import.meta.url);
+const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES].filter(Boolean)}));
+const folder=mkdtempSync(join(tmpdir(),'pv-construction-ui-'));
+const app=startServer({dbPath:join(folder,'world.sqlite'),port:0,environment:'test',scenario:'economy',keys:{alice:'test-alice'},quiet:true});
+let browser;
+try{
+ await once(app.server,'listening');
+ browser=await chromium.launch({executablePath:process.env.PV_CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-gpu']});
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await page.goto('http://127.0.0.1:'+app.server.address().port);
+ await page.selectOption('#actor','alice');
+ await page.fill('#key','test-alice');
+ await page.click('#connect');
+ await page.click('#economy');
+ await page.click('#post');
+ await page.waitForFunction(()=>document.querySelector('#contract').options.length>1);
+ await page.selectOption('#contract',{index:1});
+ await page.click('#dispatch');
+ await page.waitForFunction(()=>document.querySelector('#activity').textContent.includes('delivered'));
+ await page.getByText('Return to world').click();
+ await page.click('#inspect');
+ await page.locator('summary').click();
+ await page.click('#settlementBuild');
+ await page.waitForFunction(()=>document.querySelector('#jobs').textContent.includes('complete'));
+ const world=app.store.read();
+ assert.equal(world.foundations.length,1);
+ assert.equal(world.foundations[0].owner,'south');
+ assert.equal(world.inventories.project.plank,2);
+ console.log('PASS — browser funded and dispatched cargo, then built one settlement foundation using both delivered planks.');
+}finally{await browser?.close();await app.close();rmSync(folder,{recursive:true,force:true});}

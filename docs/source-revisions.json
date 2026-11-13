@@ -1,0 +1,25 @@
+{
+  "retrievedOn": "2026-11-04",
+  "sources": {
+    "manual": {
+      "documentId": "1rhIybnNDnpjiPBPhb6yVzrw3B7HZX0aUNE_3ppoIZHA",
+      "revisionId": "AHj4eMSrh-9k__X6-IO0jVjyUf0lB7qvj3modNOEEhM0dzY4c_moZwgZEFmhnpaMa8FAtvg90BCconHS3gu_frbkhEk4tGw_3Wts_U8jxY8",
+      "title": "Pocket Ventures — Project Operations Manual"
+    },
+    "sourcebook": {
+      "documentId": "1WACwh6Ne9LYIr3lqMNLPolwp0Bdf8-9DNBgdodYuKtE",
+      "revisionId": "AHj4eMRh2wnFmUjkpbehP_aQT1QWRLpqcpVsTIv6wL_WfepKGq463H155C2pBktoSjQirBXNcYK9nXezbX7TfxxZ7199sE7QbtmrVMDrw4E",
+      "title": "Pocket Ventures — Consolidated Sourcebook"
+    },
+    "atlas": {
+      "documentId": "1hGsskp6O5PXBetUsiLbEozUNQx699HY87L-E0y8OU9o",
+      "revisionId": "AHj4eMTnImzWXdH9B7Ptyo5FbfbdjXWTKZ8pYaYJwpxmj3_lAEMQ21q91TIhtZbj_aUfExSXrMtYhV0WEjJjjtUvu8uEzqDo3dFXMUN36tk",
+      "title": "Pocket Ventures — Pixel Art Atlas (Working Google Doc)"
+    }
+  },
+  "catalog": {
+    "spreadsheetId": "1-55lahZ4sH09zZpGZ-WzHkQzD4TqIJDELop7RUsqHKw",
+    "range": "Assets!A1:Z60",
+    "status": "concept_only and planned; no runtime textures"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "build": "0.3.0",
+  "date": "2026-11-04T22:13:43.188Z",
+  "status": "PASS",
+  "checks": [
+    "Two independent mobile browser contexts authenticated against the same server",
+    "UI rotation by A appears in B",
+    "Concurrent HTTP stock race: one success, one rejection, no double spend",
+    "HTTP replay returns stored receipt",
+    "Camera controls leave authoritative state unchanged",
+    "Offline client reconnects to current shared state",
+    "Server restart retains world, sessions and deduplication receipts",
+    "UI terrain edit reaches server across four chunks",
+    "Committed action with lost reply survives page reload and retries exactly once",
+    "Placement preview/cancel is local; explicit confirmation persists a quadrant placement",
+    "Touch-to-walk produces continuous server-validated movement",
+    "Visitor interaction is rejected visibly by the server",
+    "Pan release does not issue movement",
+    "Portrait and landscape have no horizontal overflow",
+    "No uncaught browser errors"
+  ],
+  "browser": "153.0.8010.0",
+  "limitations": [
+    "Emulated Chromium viewport; not physical Android",
+    "No latency/load soak test",
+    "CDP touch events are not physical touch validation"
+  ]
+}

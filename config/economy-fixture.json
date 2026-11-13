@@ -1,0 +1,24 @@
+{
+  "status": "M2 ENGINEERING PROPOSAL \u2014 NOT CANONICAL BALANCE",
+  "productionMs": 2000,
+  "deliveryMs": 3000,
+  "contractExpiryMs": 60000,
+  "consumptionMs": 10000,
+  "planksPerCycle": 1,
+  "maxEventsPerAdvance": 100,
+  "maxContractQuantity": 10,
+  "ironPerPlank": 100,
+  "recipe": {
+    "input": "wood",
+    "inputQuantity": 2,
+    "output": "plank",
+    "outputQuantity": 2
+  },
+  "constructionSite": {
+    "settlement": "south",
+    "tx": 30,
+    "ty": 30,
+    "item": "plank",
+    "quantity": 2
+  }
+}

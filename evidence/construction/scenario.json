@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "scenario": "Delivered supplies build one settlement foundation",
+  "checks": 15,
+  "receipts": [
+    {
+      "step": 1,
+      "ms": 0,
+      "command": "postContract",
+      "outcome": "OK",
+      "replayed": false
+    },
+    {
+      "step": 2,
+      "ms": 0,
+      "command": "dispatch",
+      "outcome": "OK",
+      "replayed": false
+    },
+    {
+      "step": 3,
+      "ms": 100,
+      "command": "dispatch",
+      "outcome": "OK",
+      "replayed": true
+    },
+    {
+      "step": 4,
+      "ms": 101,
+      "command": "reserveWork",
+      "outcome": "INSUFFICIENT_STOCK",
+      "replayed": false
+    },
+    {
+      "step": 9,
+      "ms": 3000,
+      "command": "reserveWork",
+      "outcome": "OK",
+      "replayed": false
+    },
+    {
+      "step": 10,
+      "ms": 3000,
+      "command": "reserveWork",
+      "outcome": "SITE_RESERVED",
+      "replayed": false
+    },
+    {
+      "step": 11,
+      "ms": 3001,
+      "command": "reserveWork",
+      "outcome": "OK",
+      "replayed": true
+    }
+  ],
+  "ledger": [
+    {
+      "id": "north",
+      "name": "Test North",
+      "stock": {
+        "wood": 8,
+        "plank": 2,
+        "iron": 400
+      },
+      "available": {
+        "wood": 8,
+        "plank": 2,
+        "iron": 400
+      },
+      "transport": {
+        "weightG": 12000,
+        "volumeMl": 60000,
+        "usedWeightG": 0,
+        "usedVolumeMl": 0
+      },
+      "pausedPlanks": 0,
+      "committedIron": 0,
+      "incomingPlanks": 0,
+      "unmetCycles": 0,
+      "shortage": 0
+    },
+    {
+      "id": "south",
+      "name": "Test South",
+      "stock": {
+        "wood": 2,
+        "plank": 0,
+        "iron": 300
+      },
+      "available": {
+        "wood": 2,
+        "plank": 0,
+        "iron": 300
+      },
+      "transport": {
+        "weightG": 12000,
+        "volumeMl": 60000,
+        "usedWeightG": 0,
+        "usedVolumeMl": 0
+      },
+      "pausedPlanks": 0,
+      "committedIron": 0,
+      "incomingPlanks": 0,
+      "unmetCycles": 0,
+      "shortage": 1
+    }
+  ]
+}

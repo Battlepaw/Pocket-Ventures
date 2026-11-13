@@ -1,0 +1,2 @@
+PASS: grade preview, confirmation, synchronized completion and exact 3.20 cubic metre fill.
+PASS: two authenticated browsers; touch and numeric selection, nine-tile preview, cancel without mutation, confirmed four increments visible to second client, exact soil balance, mobile layout.

@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "scenario": "Two planks, one payment",
+  "checks": 7,
+  "receipts": [
+    {
+      "step": 1,
+      "ms": 0,
+      "command": "postContract",
+      "outcome": "OK",
+      "replayed": false
+    },
+    {
+      "step": 2,
+      "ms": 0,
+      "command": "dispatch",
+      "outcome": "OK",
+      "replayed": false
+    },
+    {
+      "step": 3,
+      "ms": 100,
+      "command": "dispatch",
+      "outcome": "OK",
+      "replayed": true
+    }
+  ],
+  "ledger": [
+    {
+      "id": "north",
+      "name": "Test North",
+      "stock": {
+        "wood": 8,
+        "plank": 2,
+        "iron": 400
+      },
+      "available": {
+        "wood": 8,
+        "plank": 2,
+        "iron": 400
+      },
+      "transport": {
+        "weightG": 12000,
+        "volumeMl": 60000,
+        "usedWeightG": 0,
+        "usedVolumeMl": 0
+      },
+      "pausedPlanks": 0,
+      "committedIron": 0,
+      "incomingPlanks": 0,
+      "unmetCycles": 0,
+      "shortage": 0
+    },
+    {
+      "id": "south",
+      "name": "Test South",
+      "stock": {
+        "wood": 2,
+        "plank": 2,
+        "iron": 300
+      },
+      "available": {
+        "wood": 2,
+        "plank": 2,
+        "iron": 300
+      },
+      "transport": {
+        "weightG": 12000,
+        "volumeMl": 60000,
+        "usedWeightG": 0,
+        "usedVolumeMl": 0
+      },
+      "pausedPlanks": 0,
+      "committedIron": 0,
+      "incomingPlanks": 0,
+      "unmetCycles": 0,
+      "shortage": 0
+    }
+  ]
+}

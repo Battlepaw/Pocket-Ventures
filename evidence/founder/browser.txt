@@ -1,0 +1,1 @@
+PASS: two browsers created founders, observed shared cargo, moved cart, delivered planks, built one foundation, reloaded after server restart, and read the journal.

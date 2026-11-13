@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "name": "Delivered supplies build one settlement foundation",
+  "steps": [
+    {
+      "ms": 0,
+      "actor": "bob",
+      "command": {
+        "requestId": "buy",
+        "type": "postContract",
+        "buyer": "south",
+        "quantity": 2
+      },
+      "expect": "OK"
+    },
+    {
+      "ms": 0,
+      "actor": "alice",
+      "command": {
+        "requestId": "send",
+        "type": "dispatch",
+        "supplier": "north",
+        "contractId": "contract:bob:buy"
+      },
+      "expect": "OK"
+    },
+    {
+      "ms": 100,
+      "actor": "alice",
+      "command": {
+        "requestId": "send",
+        "type": "dispatch",
+        "supplier": "north",
+        "contractId": "contract:bob:buy"
+      },
+      "expect": "OK"
+    },
+    {
+      "ms": 101,
+      "actor": "alice",
+      "command": {
+        "type": "reserveWork",
+        "requestId": "too-early",
+        "tx": 30,
+        "ty": 30,
+        "supplyFromSettlement": "south",
+        "offlineAuthorized": true
+      },
+      "expect": "INSUFFICIENT_STOCK"
+    },
+    {
+      "ms": 2999,
+      "check": {
+        "path": [
+          "inventories",
+          "south",
+          "plank"
+        ],
+        "equals": 0
+      }
+    },
+    {
+      "ms": 3000,
+      "check": {
+        "path": [
+          "inventories",
+          "south",
+          "plank"
+        ],
+        "equals": 2
+      }
+    },
+    {
+      "ms": 3000,
+      "check": {
+        "path": [
+          "inventories",
+          "north",
+          "iron"
+        ],
+        "equals": 400
+      }
+    },
+    {
+      "ms": 3000,
+      "check": {
+        "path": [
+          "inventories",
+          "south",
+          "iron"
+        ],
+        "equals": 300
+      }
+    },
+    {
+      "ms": 3000,
+      "actor": "alice",
+      "command": {
+        "type": "reserveWork",
+        "requestId": "start",
+        "tx": 30,
+        "ty": 30,
+        "supplyFromSettlement": "south",
+        "offlineAuthorized": true
+      },
+      "expect": "OK"
+    },
+    {
+      "ms": 3000,
+      "actor": "bob",
+      "command": {
+        "type": "reserveWork",
+        "requestId": "competing",
+        "tx": 30,
+        "ty": 30,
+        "supplyFromSettlement": "south",
+        "offlineAuthorized": true
+      },
+      "expect": "SITE_RESERVED"
+    },
+    {
+      "ms": 3001,
+      "actor": "alice",
+      "command": {
+        "type": "reserveWork",
+        "requestId": "start",
+        "tx": 30,
+        "ty": 30,
+        "supplyFromSettlement": "south",
+        "offlineAuthorized": true
+      },
+      "expect": "OK"
+    },
+    {
+      "ms": 5000,
+      "check": {
+        "path": [
+          "inventories",
+          "project",
+          "plank"
+        ],
+        "equals": 2
+      }
+    },
+    {
+      "ms": 5000,
+      "check": {
+        "path": [
+          "inventories",
+          "south",
+          "plank"
+        ],
+        "equals": 0
+      }
+    },
+    {
+      "ms": 5000,
+      "check": {
+        "path": [
+          "foundations",
+          "0",
+          "owner"
+        ],
+        "equals": "south"
+      }
+    },
+    {
+      "ms": 5000,
+      "check": {
+        "path": [
+          "workOrders",
+          "work:alice:start",
+          "status"
+        ],
+        "equals": "complete"
+      }
+    }
+  ]
+}

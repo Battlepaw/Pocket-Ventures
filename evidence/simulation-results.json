@@ -1,0 +1,26 @@
+{
+  "build": "0.1.1",
+  "scenario": "authorized-unloaded-work",
+  "seed": 41,
+  "advancedMs": 60000,
+  "processed": 1,
+  "woodBefore": 11,
+  "woodAfter": 11,
+  "history": [
+    {
+      "version": 1,
+      "actor": "alice",
+      "type": "reserveWork",
+      "requestId": "harness-work",
+      "time": 1793829521064
+    },
+    {
+      "type": "workResolved",
+      "id": "work:alice:harness-work",
+      "status": "complete",
+      "time": 1793829581064,
+      "version": 2
+    }
+  ],
+  "status": "PASS"
+}

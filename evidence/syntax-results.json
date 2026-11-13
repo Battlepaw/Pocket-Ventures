@@ -1,0 +1,161 @@
+{
+  "build": "0.3.0",
+  "status": "PASS",
+  "files": [
+    {
+      "file": "client/app.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "client/diagnostics.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "client/economy.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "client/network.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "client/render.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/authority.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/commands.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/economy.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/fixture.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/logistics.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/main.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/simulation.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "server/store.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "shared/currency.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "shared/geometry.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/backup.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/content.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/core.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/crash.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/economy.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/http.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/logistics.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/network.test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/assets.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/backup.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/browser-test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/build.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/diagnostics.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/economy-browser-test.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/economy-simulation.mjs",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/simulation.mjs",
+      "ok": true,
+      "error": ""
+    }
+  ]
+}
