@@ -1,0 +1,59 @@
+{
+  "captures": [
+    {
+      "cameraTurn": 0,
+      "height": 800,
+      "path": "terrain-before.png",
+      "width": 1280,
+      "worldVersion": 0.0
+    },
+    {
+      "cameraTurn": 0,
+      "height": 800,
+      "path": "view-0.png",
+      "width": 1280,
+      "worldVersion": 0.0
+    },
+    {
+      "cameraTurn": 1,
+      "height": 800,
+      "path": "view-1.png",
+      "width": 1280,
+      "worldVersion": 0.0
+    },
+    {
+      "cameraTurn": 2,
+      "height": 800,
+      "path": "view-2.png",
+      "width": 1280,
+      "worldVersion": 0.0
+    },
+    {
+      "cameraTurn": 3,
+      "height": 800,
+      "path": "view-3.png",
+      "width": 1280,
+      "worldVersion": 0.0
+    },
+    {
+      "cameraTurn": 0,
+      "height": 800,
+      "path": "terrain-after.png",
+      "width": 1280,
+      "worldVersion": 1.0
+    },
+    {
+      "cameraTurn": 0,
+      "height": 844,
+      "path": "portrait.png",
+      "width": 390,
+      "worldVersion": 3.0
+    }
+  ],
+  "checks": 37,
+  "engine": "4.7.2-stable (official)",
+  "failures": [],
+  "renderer": "Compatibility / native desktop; not Android or browser performance",
+  "status": "PASS",
+  "suite": "native-rendered-client"
+}

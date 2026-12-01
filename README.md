@@ -1,5 +1,10 @@
 # Pocket Ventures engine · 0.3.0
 
+The additive [Godot terrain and Blender feasibility candidate](godot/README.md)
+has its own client, isolated fixture and verification commands. The JavaScript
+prototype below remains the comparison baseline; no migration or deployment is
+implied by the candidate.
+
 A local multiplayer-first engineering foundation. **M1 automated foundation checks pass, including two browser sessions. Physical-phone validation remains unperformed.** No public deployment, paid service or authoritative document was changed. This is not a finished game.
 
 ## Terrain survey

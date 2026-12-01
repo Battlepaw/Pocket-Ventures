@@ -3,3 +3,6 @@ node_modules/
 dist/
 *.sqlite*
 access-keys.json
+godot/.godot/
+godot/*.tmp
+*.blend1

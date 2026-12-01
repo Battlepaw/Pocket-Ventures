@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "ranAt": "2026-12-01T00:55:07.361Z",
+  "baseline": "59100cc840845abc79388ac038d6f2adad9983ae",
+  "node": "v24.22.3",
+  "suites": [
+    {
+      "suite": "existing-javascript",
+      "status": "PASS",
+      "tests": 59
+    },
+    {
+      "suite": "blender-reexport",
+      "status": "PASS",
+      "assets": 2,
+      "checks": 6,
+      "byteIdentical": true,
+      "blender": "4.3.2",
+      "warnings": [
+        "Optional Draco library unavailable; compression disabled"
+      ]
+    },
+    {
+      "checks": 3054,
+      "engine": "4.7.2-stable (official)",
+      "failures": [],
+      "height_samples": 726,
+      "max_collision_error_m": 0.00000488281250277112,
+      "max_height_error_m": 5.10702591327572e-15,
+      "physics_rays": 726,
+      "status": "PASS",
+      "suite": "geometry-and-physics"
+    },
+    {
+      "checks": 21,
+      "engine": "4.7.2-stable (official)",
+      "failures": [],
+      "status": "PASS",
+      "suite": "blender-import"
+    },
+    {
+      "suite": "godot-http-multiplayer",
+      "status": "PASS",
+      "checks": 31,
+      "cases": [
+        "Independent Godot clients receive identical authoritative terrain",
+        "Building test footprint is level",
+        "Godot client can commit a 100 mm shared-corner edit",
+        "Second Godot client observes edited corner",
+        "Authoritative soil is charged once across four tiles",
+        "All four adjacent cover cells change",
+        "Identical Godot command returns replay receipt",
+        "Replay does not charge soil twice",
+        "Concurrent Godot clients cannot both spend one unit",
+        "Losing concurrent claim is rejected",
+        "Building support rejects terrain changes",
+        "Stale world revision is rejected",
+        "Committed but lost response remains uncertain",
+        "Uncertain command is retained on disk",
+        "New Godot process restores the exact pending identity",
+        "New process resends original command once",
+        "Lost response did not cause a second world mutation",
+        "Definitive recovery clears persisted outbox",
+        "Malformed gateway receipt remains uncertain",
+        "Malformed receipt does not erase pending identity",
+        "Malformed receipt recovers without duplicate mutation",
+        "Server outage retains pending Godot command",
+        "Offline outbox keeps its request identity",
+        "Godot credentials reconnect after server restart",
+        "Persisted soil survives restart",
+        "Queued offline command commits after restart",
+        "Pre-restart terrain command still replays",
+        "Protocol mismatch is rejected",
+        "Visitor cannot bypass authoritative permissions",
+        "Both Godot clients converge after recovery",
+        "Client-adapter test has not replaced authoritative surface"
+      ],
+      "clients": 2,
+      "additionalPermissionProbe": "visitor",
+      "restart": true,
+      "lostResponseRecovery": true
+    }
+  ],
+  "scope": {
+    "streaming": "NOT TESTED: four resident chunks",
+    "android": "NOT TESTED",
+    "capacity": "NOT TESTED",
+    "artApproval": "UNAPPROVED ENGINEERING FIXTURES",
+    "deployment": "NOT PERFORMED"
+  },
+  "status": "PASS"
+}

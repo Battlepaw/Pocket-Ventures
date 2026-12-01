@@ -15,6 +15,8 @@
     "start:economy": "node server/main.mjs --economy",
     "test:economy-browser": "node tools/economy-browser-test.mjs",
     "test:economy-sim": "node tools/economy-simulation.mjs",
-    "start:founder": "node server/main.mjs --founder"
+    "start:founder": "node server/main.mjs --founder",
+    "start:godot-trial": "node tools/godot/serve.mjs",
+    "test:godot": "node tools/godot/verify.mjs"
   }
 }
