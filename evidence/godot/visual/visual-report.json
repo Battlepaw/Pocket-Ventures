@@ -4,6 +4,8 @@
       "cameraTurn": 0,
       "height": 800,
       "path": "terrain-before.png",
+      "residentChunks": 4,
+      "unloads": 0,
       "width": 1280,
       "worldVersion": 0.0
     },
@@ -11,6 +13,8 @@
       "cameraTurn": 0,
       "height": 800,
       "path": "view-0.png",
+      "residentChunks": 4,
+      "unloads": 0,
       "width": 1280,
       "worldVersion": 0.0
     },
@@ -18,6 +22,8 @@
       "cameraTurn": 1,
       "height": 800,
       "path": "view-1.png",
+      "residentChunks": 4,
+      "unloads": 0,
       "width": 1280,
       "worldVersion": 0.0
     },
@@ -25,6 +31,8 @@
       "cameraTurn": 2,
       "height": 800,
       "path": "view-2.png",
+      "residentChunks": 4,
+      "unloads": 0,
       "width": 1280,
       "worldVersion": 0.0
     },
@@ -32,28 +40,79 @@
       "cameraTurn": 3,
       "height": 800,
       "path": "view-3.png",
+      "residentChunks": 4,
+      "unloads": 0,
       "width": 1280,
       "worldVersion": 0.0
     },
     {
-      "cameraTurn": 0,
+      "cameraTurn": 3,
       "height": 800,
-      "path": "terrain-after.png",
+      "path": "streaming-away.png",
+      "residentChunks": 1,
+      "unloads": 3,
+      "width": 1280,
+      "worldVersion": 0.0
+    },
+    {
+      "cameraTurn": 3,
+      "height": 800,
+      "path": "streaming-distant.png",
+      "residentChunks": 1,
+      "unloads": 4,
+      "width": 1280,
+      "worldVersion": 0.0
+    },
+    {
+      "cameraTurn": 3,
+      "height": 800,
+      "path": "streaming-return.png",
+      "residentChunks": 4,
+      "unloads": 4,
+      "width": 1280,
+      "worldVersion": 1.0
+    },
+    {
+      "cameraTurn": 3,
+      "height": 800,
+      "path": "streaming-east.png",
+      "residentChunks": 1,
+      "unloads": 8,
       "width": 1280,
       "worldVersion": 1.0
     },
     {
       "cameraTurn": 0,
+      "height": 800,
+      "path": "terrain-after.png",
+      "residentChunks": 4,
+      "unloads": 8,
+      "width": 1280,
+      "worldVersion": 2.0
+    },
+    {
+      "cameraTurn": 0,
       "height": 844,
       "path": "portrait.png",
+      "residentChunks": 4,
+      "unloads": 8,
       "width": 390,
-      "worldVersion": 3.0
+      "worldVersion": 29.0
     }
   ],
-  "checks": 37,
+  "checks": 58,
   "engine": "4.7.2-stable (official)",
   "failures": [],
-  "renderer": "Compatibility / native desktop; not Android or browser performance",
+  "renderer": "Compatibility / actual OpenGL; desktop software renderer; not Android or browser performance",
   "status": "PASS",
+  "streaming": {
+    "continuous_traversal_wait_frames": 0,
+    "frame_ms_max": 103.781,
+    "frame_ms_p50": 29.1666666666667,
+    "frame_ms_p95": 49.8080000000001,
+    "max_terrain_commit_ms": 37.365,
+    "missing_coverage_frames": 0,
+    "observed_frames": 527
+  },
   "suite": "native-rendered-client"
 }

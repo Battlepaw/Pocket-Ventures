@@ -8,11 +8,21 @@ does not select a permanent engine or promote four-triangle terrain to game cano
 ## What is implemented
 
 - A 64 × 64 cell finite test world, generated deterministically with gentle terrain
-  and a flat calibration area. All four **32 × 32 cell chunks are resident**.
-  Terrain cells are 4 m square. This is Gate A, not procedural chunk streaming.
+  and a flat calibration area. Terrain cells are 4 m square; each chunk contains
+  32 × 32 cells. Camera interest now loads and unloads terrain meshes/colliders:
+  an interior view keeps one chunk, and the central join requires all four.
 - Integer-mm shared corners and four derived center-fan faces per cell, matching
   the current JavaScript candidate. Rendering and concave static collision use
-  identical vertex arrays; changing a border corner rebuilds every affected chunk.
+  identical vertex arrays. A border edit marks every adjoining chunk dirty;
+  resident pairs rebuild together and unloaded chunks use the latest state on return.
+- At most two background workers prepare private vertex/normal/color arrays from
+  immutable snapshots. Rendering resources and collision bodies are published on
+  the main thread. All affected resident chunks change in one batch; newer edits
+  invalidate older jobs. Unloading frees both the mesh and its physics body.
+- Camera bounds account for the viewport, quarter turn, zoom and current elevation
+  range. A 12 m prefetch margin surrounds the view. A jump to unloaded terrain
+  retains the previous view until coverage is ready. Edits received while away
+  remain in the authority snapshot and are applied when those chunks return.
 - The client authenticates, reads snapshots and sends versioned commands through
   the existing HTTP interface. Gameplay state, permissions, soil, movement and
   persistence remain authoritative on the Node server.
@@ -64,7 +74,10 @@ Use WASD/arrows or hold the Walk buttons. The current directional controls are
 world-axis inputs rotated with quarter turns, not a completed navigation scheme.
 The two terrain buttons change shared corner (32,32) in provisional 100 mm steps.
 Every edit is validated by the existing server. Camera controls are local to each
-client. The survey highlights the four adjacent cells.
+client. **Inspect next chunk** visits the four chunk centers without moving the
+character; **Follow / overview** returns to following or manual inspection. The
+survey highlights the four adjacent cells. The footer reports actual residency,
+pending workers and the main-thread publication time, not a mobile benchmark.
 
 ## Blender source and repeatable export
 
@@ -112,15 +125,33 @@ authority, and raycasts actual Godot physics surfaces. Two independent Godot
 processes exercise concurrent commands, persistence and outbox recovery through a
 local fault-injection proxy. The proxy and test inbox files are test-only and are
 never public endpoints. No third-party runtime dependency or AI service is used.
+The streaming suite additionally traverses borders, checks actual collision
+removal, revisits offscreen edits/materials, overtakes in-flight work with a new
+revision, and repeats distant visits while checking bounded residency.
 
-For the native graphical test, use a shared-desktop terminal with a real DISPLAY:
+For the graphical test, use a terminal with a graphical DISPLAY:
 
 ```sh
 node tools/godot/render.mjs
 ```
 
+On Linux without a desktop, an installed Xvfb can provide a virtual display:
+
+```sh
+node tools/godot/virtual-display.mjs
+# Set PV_XVFB_BIN if Xvfb is outside PATH.
+# Optional actual-window recording also requires ffmpeg and ffprobe:
+PV_RECORD_VIDEO=1 node tools/godot/virtual-display.mjs
+```
+
+This runs the actual OpenGL renderer, not Godot's headless dummy renderer. It
+uses a temporary authenticated display and removes its authorization file on exit.
+The wrapper keeps the display, server, clients and optional recorder in one
+process tree, which also works in this executor's per-command network namespace.
+
 It starts another isolated server, runs the actual client, checks two complete
-client scenes with separate 3D worlds, tests camera projection, edits and walking,
+client scenes with separate 3D worlds, tests camera projection, remote edits while
+away, returning collision, camera prefetch and walking across a chunk border,
 and captures both orientations. `evidence/godot/test-report.json` and
 `evidence/godot/visual/visual-report.json` contain separate executed results.
 The current desktop uses **Mesa llvmpipe software rendering**. Screenshot quality
@@ -128,9 +159,15 @@ and observed desktop timings cannot establish Android performance.
 
 ## Remaining gates and limits
 
-- Streaming, region interest filtering and granular/delta network updates are not
-  implemented. The existing server sends full-world snapshots and stores one JSON
-  world record in SQLite. No MMO capacity claim follows from these tests.
+- This demonstrates client terrain residency in a four-chunk fixture. Server
+  region interest filtering and granular/delta network updates are not implemented.
+  The existing server sends full-world snapshots and stores one JSON world record
+  in SQLite. Entities/assets are not streamed by this amendment. No MMO capacity
+  or bounded whole-world memory claim follows from these tests.
+- Publication still creates mesh and collision resources on the main thread.
+  Recorded desktop frame times exceed a 16.7 ms frame budget. No missing coverage
+  in the sampled traversal does not establish consistently smooth frame pacing,
+  especially on Android. Gate B's performance acceptance remains open.
 - No Android SDK/export templates, APK, physical-phone performance test, browser
   export, hosting change or deployment was part of this trial.
 - The art demonstrates origin/scale/export/placement. Its visual style and quality
@@ -143,6 +180,9 @@ and observed desktop timings cannot establish Android performance.
 - Existing development access is synthetic identity. Do not expose this fixture
   or its keys as a production authentication system.
 
-The next engineering gate is controlled load/unload of procedural chunks while
-preserving edits, followed by real Android measurements. Hosting and authoritative
-documentation edits retain their separate authorization requirements.
+This December 4 amendment extends the earlier candidate at
+`0de200dfc43d63d1bb2b07a17ee3de18e922367b`; that commit retains the first resident-chunk
+implementation and its evidence. The next work is Android export/device testing
+and frame-time profiling, then backend interest/delta updates and capacity work.
+Hosting and authoritative documentation edits retain their separate authorization
+requirements. Main and the existing JavaScript comparison client remain unchanged.

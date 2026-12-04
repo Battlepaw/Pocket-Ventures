@@ -43,6 +43,7 @@ func _run() -> void:
 	var view = TerrainView.new()
 	root.add_child(view)
 	view.update_world({"terrain": terrain, "cover": {}})
+	check(await view.wait_until_idle(), "Initial chunk preparation completes")
 	check(view.chunks.size() == 4, "Four independent resident chunk bodies")
 	for chunk in view.chunks:
 		var body: StaticBody3D = view.chunks[chunk]
@@ -69,6 +70,7 @@ func _run() -> void:
 	var edited: Dictionary = terrain.duplicate()
 	edited["32,32"] = int(edited.get("32,32", 0)) + 100
 	view.update_world({"terrain": edited, "cover": {}})
+	check(await view.wait_until_idle(), "Edited chunk preparation completes")
 	check(view.rebuild_count - before == 4, "A cross-chunk edit rebuilds all affected mesh/collider pairs")
 	for frame in range(4):
 		await physics_frame
@@ -83,6 +85,7 @@ func _run() -> void:
 	var isolated: Dictionary = edited.duplicate()
 	isolated["30,30"] = int(isolated.get("30,30", 0)) + 100
 	view.update_world({"terrain": isolated, "cover": {}})
+	check(await view.wait_until_idle(), "Interior chunk preparation completes")
 	check(view.rebuild_count - before == 1, "An interior edit rebuilds just its affected chunk")
 	print("PV_RESULT " + JSON.stringify({"suite":"geometry-and-physics","checks":checks,"failures":failures,
 		"status":"PASS" if failures.is_empty() else "FAIL", "height_samples":vectors.heights.size(),"physics_rays":ray_count,

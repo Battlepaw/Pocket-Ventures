@@ -19,7 +19,7 @@ const temporary=mkdtempSync(join(tmpdir(),'pv-godot-validation-'));
 mkdirSync(evidence,{recursive:true});
 const suites=[];
 const report={schema:1,ranAt:new Date().toISOString(),baseline:'59100cc840845abc79388ac038d6f2adad9983ae',
-  node:process.version,suites,scope:{streaming:'NOT TESTED: four resident chunks',android:'NOT TESTED',capacity:'NOT TESTED',
+  node:process.version,suites,scope:{streaming:'Bounded client mesh/collision streaming; four-chunk finite fixture; full-world HTTP snapshots remain',android:'NOT TESTED',capacity:'NOT TESTED',
     artApproval:'UNAPPROVED ENGINEERING FIXTURES',deployment:'NOT PERFORMED'}};
 
 async function run(command,args,label) {
@@ -111,6 +111,7 @@ try {
   await run(process.env.PV_GODOT_BIN??'godot',['--headless','--path','godot','--editor','--import','--quit'],'godot-import');
   const vectors=resolve(evidence,'geometry-vectors.json');makeVectors(vectors);
   await godot('res://tests/geometry_test.gd',[`--vectors=${vectors}`],'geometry-and-physics');
+  await godot('res://tests/streaming_test.gd',[`--vectors=${vectors}`],'terrain-streaming');
   await godot('res://tests/asset_test.gd',[],'blender-import');
 
   const keys=Object.fromEntries(['alice','bob','visitor'].map(a=>[a,randomBytes(24).toString('hex')]));

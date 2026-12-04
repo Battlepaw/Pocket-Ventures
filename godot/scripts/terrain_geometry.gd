@@ -65,16 +65,37 @@ static func chunk_faces(terrain: Dictionary, chunk: Vector2i) -> PackedVector3Ar
 	return vertices
 
 static func mesh_from_faces(vertices: PackedVector3Array, colors: PackedColorArray = PackedColorArray()) -> ArrayMesh:
+	return mesh_from_prepared({"vertices": vertices, "normals": face_normals(vertices), "colors": colors})
+
+static func face_normals(vertices: PackedVector3Array) -> PackedVector3Array:
 	var normals := PackedVector3Array()
 	for index in range(0, vertices.size(), 3):
 		var normal: Vector3 = (vertices[index + 1] - vertices[index]).cross(vertices[index + 2] - vertices[index]).normalized()
 		normals.append_array(PackedVector3Array([normal, normal, normal]))
+	return normals
+
+static func prepare_chunk(terrain: Dictionary, cover: Dictionary, chunk: Vector2i) -> Dictionary:
+	# Worker-safe: private arrays and immutable snapshot dictionaries, no Nodes/resources.
+	var vertices: PackedVector3Array = chunk_faces(terrain, chunk)
+	var colors := PackedColorArray()
+	for ty in range(chunk.y * CHUNK, (chunk.y + 1) * CHUNK):
+		for tx in range(chunk.x * CHUNK, (chunk.x + 1) * CHUNK):
+			var dirt: bool = cover.get(corner_key(tx, ty), "grass") == "dirt"
+			var base: Color = Color("92714e") if dirt else Color("587a50")
+			var variation: float = float((tx * 17 + ty * 31) % 7 - 3) * 0.009
+			for face in range(4):
+				var color: Color = base.lightened(variation + float(face % 2) * 0.012)
+				colors.append_array(PackedColorArray([color, color, color]))
+	return {"vertices": vertices, "normals": face_normals(vertices), "colors": colors}
+
+static func mesh_from_prepared(data: Dictionary) -> ArrayMesh:
+	# Rendering resources are created only on the main thread.
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	if colors.size() == vertices.size():
-		arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_VERTEX] = data.vertices
+	arrays[Mesh.ARRAY_NORMAL] = data.normals
+	if data.colors.size() == data.vertices.size():
+		arrays[Mesh.ARRAY_COLOR] = data.colors
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh

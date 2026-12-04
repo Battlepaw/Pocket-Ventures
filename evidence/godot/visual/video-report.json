@@ -1,0 +1,19 @@
+{
+  "ranAt": "2026-12-04T18:18:16.864Z",
+  "capture": "Actual X11 framebuffer, recorded during the passing graphical test",
+  "scope": "Software desktop demonstration; not an Android performance test",
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 900,
+      "r_frame_rate": "20/1"
+    }
+  ],
+  "format": {
+    "duration": "19.600000",
+    "size": "476434"
+  }
+}

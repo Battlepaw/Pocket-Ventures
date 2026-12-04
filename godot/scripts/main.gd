@@ -1,5 +1,5 @@
 extends Control
-## Bounded connected client: four resident chunks, imported calibration models.
+## Bounded connected client: streamed terrain meshes/colliders, calibration models.
 const Geometry = preload("res://scripts/terrain_geometry.gd")
 const TerrainView = preload("res://scripts/terrain_view.gd")
 const Network = preload("res://scripts/network_client.gd")
@@ -15,11 +15,19 @@ var command_busy: bool = false
 var camera_turn: int = 0
 var camera_size: float = 22.0
 var follow: bool = true
+var inspection_target := Vector2(125.5, 125.5)
+var inspection_index: int = -1
+var view_ready: bool = false
+var camera_waiting: bool = false
+var terrain_min: float = 0.0
+var terrain_max: float = 0.0
+const PREFETCH_METERS: float = 12.0
 var held_direction := Vector2.ZERO
 var stage := Node3D.new()
 var viewport := SubViewport.new()
 var view_container := SubViewportContainer.new()
 var camera := Camera3D.new()
+var camera_probe := Camera3D.new()
 var avatars: Dictionary = {}
 var imported_assets: Dictionary = {}
 var survey := MeshInstance3D.new()
@@ -146,6 +154,7 @@ func _build_ui() -> void:
 	_button(actions, "Zoom +", func(): camera_size = maxf(12, camera_size - 3))
 	_button(actions, "Zoom −", func(): camera_size = minf(40, camera_size + 3))
 	_button(actions, "Follow / overview", func(): follow = not follow)
+	_button(actions, "Inspect next chunk", inspect_next_chunk)
 	_button(actions, "Survey", func(): survey.visible = not survey.visible)
 	var movement := HFlowContainer.new()
 	footer.add_child(movement)
@@ -167,6 +176,9 @@ func _build_ui() -> void:
 func _build_stage() -> void:
 	viewport.add_child(stage)
 	stage.add_child(terrain_view)
+	# Show the stage after its initial camera footprint is ready.
+	stage.hide()
+	terrain_view.set_interest([])
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color("263b34")
@@ -186,6 +198,9 @@ func _build_stage() -> void:
 	camera.far = 600.0
 	stage.add_child(camera)
 	camera.current = true
+	camera_probe.projection = Camera3D.PROJECTION_ORTHOGONAL
+	stage.add_child(camera_probe)
+	camera_probe.current = false
 	stage.add_child(survey)
 	stage.add_child(selected_corner)
 	_cube(selected_corner, Vector3(0, 0.08, 0), Vector3(.22, .16, .22), Color("eac079"))
@@ -304,8 +319,18 @@ func _accept_world(incoming: Dictionary) -> void:
 	if fingerprint != terrain_fingerprint:
 		_update_survey(terrain)
 		terrain_fingerprint = fingerprint
+		terrain_min = 0.0
+		terrain_max = 0.0
+		for height in terrain.values():
+			terrain_min = minf(terrain_min, float(height) / 1000.0)
+			terrain_max = maxf(terrain_max, float(height) / 1000.0)
 	status.text = "%s connected · shared world v%d · corner (32,32): %d mm" % [actor.capitalize(), int(world.version), int(terrain.get("32,32", 0))]
-	details.text = "4 m cells · 4 resident chunks · soil %d units · last mesh/collider rebuild %.1f ms" % [int(world.inventories[actor].soil), terrain_view.last_rebuild_ms]
+	_update_details()
+
+func _update_details() -> void:
+	if world.is_empty():
+		return
+	details.text = "4 m cells · %d resident chunks · %d preparing · soil %d · publish %.1f ms%s" % [terrain_view.chunks.size(), terrain_view.jobs.size(), int(world.inventories[actor].soil), terrain_view.last_rebuild_ms, " · preparing view…" if camera_waiting else ""]
 
 func _update_survey(terrain: Dictionary) -> void:
 	var vertices := PackedVector3Array()
@@ -333,7 +358,7 @@ func _update_survey(terrain: Dictionary) -> void:
 
 func _update_buttons() -> void:
 	for button in action_buttons:
-		button.disabled = not connected or command_busy or not net.pending.is_empty()
+		button.disabled = not connected or not view_ready or command_busy or not net.pending.is_empty()
 
 func _send(command: Dictionary) -> Dictionary:
 	if not connected or command_busy:
@@ -365,21 +390,60 @@ func rotate_camera() -> void:
 
 func _process(_delta: float) -> void:
 	_update_camera()
+	_update_details()
+
+func inspect_next_chunk() -> void:
+	inspection_index = (inspection_index + 1) % 4
+	inspection_target = [Vector2(64, 64), Vector2(192, 64), Vector2(192, 192), Vector2(64, 192)][inspection_index]
+	follow = false
+
+func _camera_footprint(view: Camera3D) -> Rect2:
+	# Bound the whole view at both extrema of the current heightmap, not just y=0.
+	var extent := Vector2(viewport.size)
+	var points: Array[Vector2] = []
+	for screen in [Vector2.ZERO, Vector2(extent.x, 0), extent, Vector2(0, extent.y)]:
+		var origin: Vector3 = view.project_ray_origin(screen)
+		var direction: Vector3 = view.project_ray_normal(screen)
+		for elevation in [terrain_min, terrain_max]:
+			var ground: Vector3 = origin + direction * ((elevation - origin.y) / direction.y)
+			points.append(Vector2(ground.x, -ground.z))
+	var rectangle := Rect2(points[0], Vector2.ZERO)
+	for point in points:
+		rectangle = rectangle.expand(point)
+	return rectangle.grow(Geometry.TILE)
 
 func _update_camera() -> void:
-	var target := Geometry.to_godot(125.5, 125.5, 0.0)
+	var target := Geometry.to_godot(inspection_target.x, inspection_target.y, 0.0)
 	if follow and not world.is_empty():
 		var person: Dictionary = world.characters[actor]
 		target = Geometry.to_godot(person.x, person.y, person.z)
 	var azimuth: float = PI / 4.0 + camera_turn * PI / 2.0
 	# 45-degree azimuth, 30-degree elevation gives a 2:1 ground diamond.
 	var offset := Vector3(cos(azimuth) * cos(PI / 6.0), sin(PI / 6.0), sin(azimuth) * cos(PI / 6.0)) * 60.0
-	camera.position = target + offset
-	camera.look_at(target)
-	camera.size = camera_size
+	camera_probe.position = target + offset
+	camera_probe.look_at(target)
+	camera_probe.size = camera_size
+	if world.is_empty():
+		camera.transform = camera_probe.transform
+		camera.size = camera_size
+		return
+	var proposed: Rect2 = _camera_footprint(camera_probe)
+	var regions: Array[Rect2] = [proposed.grow(PREFETCH_METERS)]
+	if view_ready:
+		regions.append(_camera_footprint(camera))
+	terrain_view.set_interest(regions)
+	camera_waiting = not terrain_view.region_ready(proposed)
+	if not camera_waiting:
+		camera.transform = camera_probe.transform
+		camera.size = camera_size
+		stage.show()
+		if not view_ready:
+			view_ready = true
+			_update_buttons()
+		terrain_view.set_interest([proposed.grow(PREFETCH_METERS)])
 
 func _move_tick() -> void:
-	if not connected or command_busy or world.is_empty() or not net.pending.is_empty():
+	if not connected or not view_ready or camera_waiting or command_busy or world.is_empty() or not net.pending.is_empty():
 		return
 	var direction: Vector2 = held_direction
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):

@@ -1,6 +1,20 @@
 {
   "sessionDate": "2026-11-30",
   "status": "Authorized bounded implementation; candidate only",
+  "amendments": [
+    {
+      "sessionDate": "2026-12-04",
+      "parentCandidate": "0de200dfc43d63d1bb2b07a17ee3de18e922367b",
+      "scope": "Client terrain mesh/collision streaming in the existing finite fixture",
+      "currentManualAndSourcebookRead": true,
+      "sourceRevisionsChanged": false,
+      "additionalSectionsConsulted": ["PV-SB-29", "PV-ARCH-01"],
+      "authorization": "Owner instruction to continue authorized engineering work",
+      "designDecisionPromotion": false,
+      "documentsEdited": false,
+      "deployed": false
+    }
+  ],
   "baselineCommit": "59100cc840845abc79388ac038d6f2adad9983ae",
   "sources": {
     "manual": {
