@@ -42,10 +42,19 @@ var server_field := LineEdit.new()
 var actor_field := OptionButton.new()
 var key_field := LineEdit.new()
 var action_buttons: Array[Button] = []
+var actions_row := HFlowContainer.new()
+var movement_row := HFlowContainer.new()
+var ui_margin := MarginContainer.new()
+var footer_scroll := ScrollContainer.new()
+var header_panel: Control
+var footer_panel: Control
+var ui_scale: float = 1.0
 
 func _ready() -> void:
 	add_child(net)
 	_build_ui()
+	_configure_native_ui()
+	get_window().size_changed.connect(_configure_native_ui)
 	_build_stage()
 	var poll := Timer.new()
 	poll.wait_time = 0.25
@@ -61,6 +70,7 @@ func _ready() -> void:
 
 func _panel(parent: Node, margin: int = 12) -> VBoxContainer:
 	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("202d2c")
 	style.corner_radius_top_left = 8
@@ -98,7 +108,7 @@ func _build_ui() -> void:
 	backdrop.color = Color("131e1d")
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var margin := MarginContainer.new()
+	var margin: MarginContainer = ui_margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + edge, 12)
@@ -107,6 +117,7 @@ func _build_ui() -> void:
 	layout.add_theme_constant_override("separation", 10)
 	margin.add_child(layout)
 	var header: VBoxContainer = _panel(layout)
+	header_panel = header.get_parent().get_parent()
 	var title := Label.new()
 	title.text = "POCKET VENTURES  /  TERRAIN LAB"
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -141,12 +152,17 @@ func _build_ui() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.handle_input_locally = false
 	view_container.add_child(viewport)
-	var footer: VBoxContainer = _panel(layout)
+	footer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	footer_scroll.scroll_started.connect(func(): held_direction = Vector2.ZERO)
+	layout.add_child(footer_scroll)
+	var footer: VBoxContainer = _panel(footer_scroll)
+	footer_panel = footer.get_parent().get_parent()
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.text = "4 m cells · 32 × 32 cells per chunk · 1.75 m reference people"
 	footer.add_child(details)
-	var actions := HFlowContainer.new()
+	var actions: HFlowContainer = actions_row
 	footer.add_child(actions)
+	actions.hide()
 	_button(actions, "Raise corner  +10 cm", func(): _earthwork(100), true)
 	_button(actions, "Lower corner  −10 cm", func(): _earthwork(-100), true)
 	_button(actions, "Rotate crate", _rotate_crate, true)
@@ -156,8 +172,9 @@ func _build_ui() -> void:
 	_button(actions, "Follow / overview", func(): follow = not follow)
 	_button(actions, "Inspect next chunk", inspect_next_chunk)
 	_button(actions, "Survey", func(): survey.visible = not survey.visible)
-	var movement := HFlowContainer.new()
+	var movement: HFlowContainer = movement_row
 	footer.add_child(movement)
+	movement.hide()
 	for item in [["Walk ↖", Vector2(-1, 0)], ["Walk ↗", Vector2(0, -1)], ["Walk ↙", Vector2(0, 1)], ["Walk ↘", Vector2(1, 0)]]:
 		var button := Button.new()
 		button.text = item[0]
@@ -258,6 +275,8 @@ func _load_launch_config() -> void:
 			_manual_connect()
 
 func _manual_connect() -> void:
+	connected = false
+	_update_buttons()
 	actor = ["alice", "bob", "visitor"][actor_field.selected]
 	net.configure(server_field.text, actor, str(config.get("state_dir", "user://")))
 	status.text = "Connecting…"
@@ -268,6 +287,7 @@ func _manual_connect() -> void:
 	else:
 		status.text = "Connection failed · " + str(result.get("code", "UNKNOWN"))
 		login_row.show()
+		_update_buttons()
 
 func _refresh() -> void:
 	if polling or net.token.is_empty():
@@ -330,7 +350,7 @@ func _accept_world(incoming: Dictionary) -> void:
 func _update_details() -> void:
 	if world.is_empty():
 		return
-	details.text = "4 m cells · %d resident chunks · %d preparing · soil %d · publish %.1f ms%s" % [terrain_view.chunks.size(), terrain_view.jobs.size(), int(world.inventories[actor].soil), terrain_view.last_rebuild_ms, " · preparing view…" if camera_waiting else ""]
+	details.text = "4 m cells · %d resident chunks · %d preparing · soil %d · prepare %.1f ms · publish %.1f ms%s" % [terrain_view.chunks.size(), terrain_view.jobs.size() + terrain_view.staged.size(), int(world.inventories[actor].soil), terrain_view.last_stage_ms, terrain_view.last_rebuild_ms, " · preparing view…" if camera_waiting else ""]
 
 func _update_survey(terrain: Dictionary) -> void:
 	var vertices := PackedVector3Array()
@@ -357,6 +377,9 @@ func _update_survey(terrain: Dictionary) -> void:
 	survey.material_override = material
 
 func _update_buttons() -> void:
+	var show_tools: bool = not world.is_empty() and not login_row.visible
+	actions_row.visible = show_tools
+	movement_row.visible = show_tools
 	for button in action_buttons:
 		button.disabled = not connected or not view_ready or command_busy or not net.pending.is_empty()
 
@@ -389,8 +412,43 @@ func rotate_camera() -> void:
 	_update_camera()
 
 func _process(_delta: float) -> void:
+	_refresh_ui_layout()
 	_update_camera()
 	_update_details()
+
+func _configure_native_ui() -> void:
+	if OS.has_feature("android"):
+		var density: float = maxf(1.0,float(DisplayServer.screen_get_dpi())/160.0)
+		var safe: Rect2i = DisplayServer.get_display_safe_area()
+		safe.position -= DisplayServer.window_get_position()
+		configure_ui_for_density(density,safe)
+
+func configure_ui_for_density(density: float, safe: Rect2i = Rect2i()) -> void:
+	# Logical UI pixels stay readable; the 3D viewport retains its separate low resolution.
+	var window: Window = get_window()
+	ui_scale = clampf(density,1.0,maxf(1.0,float(window.size.x)/320.0))
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	var logical := Vector2i(roundi(window.size.x/ui_scale),roundi(window.size.y/ui_scale))
+	if window.content_scale_size != logical:
+		window.content_scale_size = logical
+	var insets: Array[int] = [0,0,0,0]
+	if safe.has_area():
+		insets = [maxi(0,safe.position.x),maxi(0,safe.position.y),maxi(0,window.size.x-safe.end.x),maxi(0,window.size.y-safe.end.y)]
+	for index in range(4):
+		ui_margin.add_theme_constant_override("margin_"+["left","top","right","bottom"][index],12+ceili(insets[index]/ui_scale))
+
+func _refresh_ui_layout() -> void:
+	if header_panel == null or footer_panel == null:
+		return
+	var height: float = get_viewport_rect().size.y
+	var scene_height: float = clampf(height*.23,90.0,170.0)
+	view_container.custom_minimum_size.y = scene_height
+	var insets: int = ui_margin.get_theme_constant("margin_top")+ui_margin.get_theme_constant("margin_bottom")
+	var available: float = maxf(64.0,height-header_panel.get_combined_minimum_size().y-scene_height-insets-20.0)
+	var desired: float = minf(footer_panel.get_combined_minimum_size().y,available)
+	if absf(footer_scroll.custom_minimum_size.y-desired)>.5:
+		footer_scroll.custom_minimum_size.y = desired
 
 func inspect_next_chunk() -> void:
 	inspection_index = (inspection_index + 1) % 4

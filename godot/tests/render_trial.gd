@@ -15,6 +15,10 @@ var missing_coverage_frames: int = 0
 var frame_times: Array[float] = []
 var traversal_wait_frames: int = 0
 
+class LoginLayout extends "res://scripts/main.gd":
+	func _load_launch_config() -> void:
+		pass
+
 func _process(delta: float) -> bool:
 	if streaming_observe and main != null and main.view_ready:
 		observed_frames += 1
@@ -29,7 +33,7 @@ func wait_terrain(client) -> void:
 	var deadline: int = Time.get_ticks_msec() + 10000
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
-		if client.view_ready and not client.camera_waiting and client.terrain_view.jobs.is_empty() and client.terrain_view.prepared.is_empty():
+		if client.view_ready and not client.camera_waiting and client.terrain_view.jobs.is_empty() and client.terrain_view.prepared.is_empty() and client.terrain_view.staged.is_empty():
 			return
 	check(false, "Camera terrain failed to become ready")
 
@@ -74,6 +78,21 @@ func _run() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(destination)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(390,844)
+	var login_probe := LoginLayout.new()
+	root.add_child(login_probe)
+	login_probe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await frames(12)
+	check(absf(login_probe.size.x-390)<1, "Disconnected layout fills the logical phone width")
+	check(login_probe.login_row.visible, "Disconnected phone layout offers manual server login")
+	check(not login_probe.actions_row.visible and not login_probe.movement_row.visible, "Disconnected phone layout leaves room for connection fields")
+	check(login_probe.message.get_global_rect().end.y<=844.5, "Disconnected portrait footer fits the phone window")
+	for field in [login_probe.server_field,login_probe.key_field,login_probe.actor_field]:
+		check(field.get_global_rect().end.x<=390.5 and field.get_global_rect().end.y<=844.5, "Portrait login field stays inside the phone window")
+	await frames()
+	var login_image: Image = root.get_texture().get_image()
+	check(login_image.save_png(destination.path_join("android-login-layout.png"))==OK, "Captured actual disconnected portrait login layout")
+	login_probe.free()
 	root.size = Vector2i(1280,800)
 	main = MainScene.instantiate()
 	root.add_child(main)
@@ -179,7 +198,8 @@ func _run() -> void:
 	var person: Dictionary = main.world.characters.alice
 	var before_x: float = person.x
 	main.held_direction = Vector2(1,0)
-	deadline = Time.get_ticks_msec() + 12000
+	# Functional endpoint, not a throughput assertion on the software renderer.
+	deadline = Time.get_ticks_msec() + 30000
 	while float(main.world.characters.alice.x) < 129.2 and Time.get_ticks_msec() < deadline:
 		await create_timer(.05).timeout
 	main.held_direction = Vector2.ZERO
@@ -200,6 +220,26 @@ func _run() -> void:
 	for button in main.action_buttons:
 		check(button.get_global_rect().end.x <= 390.5, "Portrait action button stays within viewport")
 	await capture("portrait")
+	# Native desktop density/safe-area simulation, explicitly not Android execution.
+	root.size = Vector2i(1080,2340)
+	main.configure_ui_for_density(3.0,Rect2i(0,72,1080,2214))
+	await frames(20)
+	check(absf(main.size.x-360)<1 and absf(main.size.y-780)<1, "High-density window uses 360 by 780 logical UI units")
+	check(main.ui_margin.get_theme_constant("margin_top")==36, "Phone safe-area top inset scales into logical units")
+	check(main.footer_scroll.get_global_rect().end.y<=762.5, "High-density controls remain above the simulated bottom safe area")
+	check(main.view_container.size.y>=169, "High-density layout retains a usable terrain viewport")
+	for button in main.action_buttons:
+		check(button.get_global_rect().end.x<=360.5, "High-density action button fits the logical phone width")
+	await capture("android-density-layout")
+	main.footer_scroll.scroll_vertical = 10000
+	await frames()
+	check(main.message.get_global_rect().end.y<=762.5, "Scrolling reaches the last phone control row")
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.content_scale_size = Vector2i.ZERO
+	for edge in ["top","bottom","left","right"]:
+		main.ui_margin.add_theme_constant_override("margin_"+edge,12)
+	main.footer_scroll.scroll_vertical = 0
+	await frames()
 	print("PV_LAYOUT " + JSON.stringify({"window_size":[root.size.x,root.size.y],"client_size":[main.size.x,main.size.y],
 		"native_size":[DisplayServer.window_get_size().x,DisplayServer.window_get_size().y]}))
 	root.size = Vector2i(1280,800)
@@ -216,9 +256,13 @@ func finish() -> void:
 		pacing["frame_ms_p95"] = frame_times[mini(frame_times.size()-1,int(frame_times.size() * .95))]
 		pacing["frame_ms_max"] = frame_times[-1]
 		pacing["max_terrain_commit_ms"] = main.terrain_view.max_commit_ms
+		pacing["max_terrain_stage_ms"] = main.terrain_view.max_stage_ms
+		pacing["max_terrain_pipeline_ms"] = main.terrain_view.max_pipeline_ms
 	var result: Dictionary = {"suite":"native-rendered-client","status":"PASS" if failures.is_empty() else "FAIL",
 		"checks":checks,"failures":failures,"captures":captures,"engine":Engine.get_version_info().string,
-		"streaming":pacing,"renderer":"Compatibility / actual OpenGL; desktop software renderer; not Android or browser performance"}
+		"streaming":pacing,"pacing_scope":"Functional scenario includes captures and window/density changes; use performance/comparison.json for matched timing",
+		"density_scope":"Desktop simulation of logical scaling and safe-area insets; no Android device execution",
+		"renderer":"Compatibility / actual OpenGL; desktop software renderer; not Android or browser performance"}
 	var file := FileAccess.open(destination.path_join("visual-report.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(result,"  "))
 	file.close()

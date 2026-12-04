@@ -16,7 +16,7 @@ if __name__ == "__main__":
     paths = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=REPO).decode().split("\0")
     paths = sorted(set(p for p in paths if p and not p.endswith(".zip")))
     forbidden = [p for p in paths if p.startswith(("data/", "node_modules/", "dist/", "godot/.godot/"))
-                 or p.endswith((".sqlite", ".sqlite-wal", ".sqlite-shm", "access-keys.json", "local-session.json", ".blend1"))]
+                 or p.endswith((".sqlite", ".sqlite-wal", ".sqlite-shm", "access-keys.json", "local-session.json", ".blend1", ".keystore", ".jks", "export_credentials.cfg"))]
     if forbidden:
         raise RuntimeError("Refusing runtime data in candidate package: " + repr(forbidden))
     options.output.parent.mkdir(parents=True, exist_ok=True)

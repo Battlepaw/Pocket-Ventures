@@ -16,9 +16,11 @@ does not select a permanent engine or promote four-triangle terrain to game cano
   identical vertex arrays. A border edit marks every adjoining chunk dirty;
   resident pairs rebuild together and unloaded chunks use the latest state on return.
 - At most two background workers prepare private vertex/normal/color arrays from
-  immutable snapshots. Rendering resources and collision bodies are published on
-  the main thread. All affected resident chunks change in one batch; newer edits
-  invalidate older jobs. Unloading frees both the mesh and its physics body.
+  immutable snapshots. The main thread cooks at most one inactive replacement per
+  frame, then publishes all affected resident meshes/colliders together. Newer
+  edits invalidate both older jobs and unpublished replacements. Unloading frees
+  active and staged bodies. Up to four inactive replacements can temporarily
+  coexist with the four resident bodies in this fixture.
 - Camera bounds account for the viewport, quarter turn, zoom and current elevation
   range. A 12 m prefetch margin surrounds the view. A jump to unloaded terrain
   retains the previous view until coverage is ready. Edits received while away
@@ -34,6 +36,10 @@ does not select a permanent engine or promote four-triangle terrain to game cano
   shared-corner edit buttons, shared crate rotation and continuous movement.
 - Imported Blender building and tree fixtures with real ground origins, named
   modules, attachment points, meter-scale dimensions and export metadata.
+- An ARM64 Android debug export preset and reproducible build/inspection tooling.
+  Android UI density and safe-area insets drive logical sizing; the developer
+  controls scroll when space is limited. Disconnected login has its own compact
+  layout. These layouts are tested in desktop simulations, not on a phone.
 
 The synthetic building sits on a level footprint and its closed walls are also
 registered as server barriers. Tree placement obstructs earthworks in this trial;
@@ -77,7 +83,7 @@ Every edit is validated by the existing server. Camera controls are local to eac
 client. **Inspect next chunk** visits the four chunk centers without moving the
 character; **Follow / overview** returns to following or manual inspection. The
 survey highlights the four adjacent cells. The footer reports actual residency,
-pending workers and the main-thread publication time, not a mobile benchmark.
+pending work, resource preparation and publication time, not a mobile benchmark.
 
 ## Blender source and repeatable export
 
@@ -157,6 +163,69 @@ and captures both orientations. `evidence/godot/test-report.json` and
 The current desktop uses **Mesa llvmpipe software rendering**. Screenshot quality
 and observed desktop timings cannot establish Android performance.
 
+## Matched terrain timing
+
+`tools/godot/benchmark.mjs` compares this pipeline with streaming candidate
+`ea7df33866c1771960dd486e1c67bd6fcf618d8e`. It runs three alternating trials per
+version on one display, each with 16 four-chunk edits after warmup, without video
+recording. The results and all runs are in `evidence/godot/performance/`.
+
+```sh
+git worktree add --detach /tmp/pv-before ea7df33866c1771960dd486e1c67bd6fcf618d8e
+godot --headless --path /tmp/pv-before/godot --editor --import --quit
+node tools/godot/virtual-display.mjs node tools/godot/benchmark.mjs --baseline-dir=/tmp/pv-before
+```
+
+The median of each run's worst frame fell from 158.6 to 93.6 ms. Median visible
+edit latency rose from 134.5 to 211.0 ms: spreading preparation reduces a spike
+but delays the complete replacement. One paired run had a higher maximum after
+the change; the host is variable, and a stable frame budget remains unverified.
+
+## Android debug build
+
+Verified: Godot 4.7.2 standard templates, SDK Build-Tools 36.0.0, Platform 36,
+Platform-Tools 37.0.3 and OpenJDK 21.0.13.1. The APK targets API 36, requires API
+24 or newer and contains ARM64 native libraries. Export, signature, ZIP alignment
+and native ELF 16 KB alignment checks pass. No Android device is connected to this
+executor, so launch, touch input, networking, memory and frame pacing on Android
+are **NOT TESTED**.
+
+Download the official standard `Godot_v4.7.2-stable_export_templates.tpz` from
+[the matching Godot release](https://godotengine.org/download/archive/4.7.2-stable/).
+The setup script verifies its pinned SHA-256 and Google's SDK package checksums.
+Choose tool directories outside the repository:
+
+```sh
+python tools/android/setup.py \
+  --sdk-root /absolute/tooling/android-sdk \
+  --godot-data-root /absolute/tooling/godot-data \
+  --templates-archive /absolute/tooling/Godot_v4.7.2-stable_export_templates.tpz \
+  --accept-sdk-license
+
+python tools/android/build.py \
+  --sdk-root /absolute/tooling/android-sdk \
+  --godot-data-root /absolute/tooling/godot-data
+```
+
+SDK use requires acceptance of [Google's SDK license](https://developer.android.com/studio/terms).
+The scripts use prebuilt templates, so this export does not require Gradle, NDK
+or CMake. It creates a disposable debug key under ignored `data/android-build/`,
+uses isolated editor settings and an isolated ADB server, and verifies that source
+files did not change during export. The private key, runtime sessions, test
+harness and SDK are excluded from source packaging. In-place APK updates require
+the same debug key; this is not a production signing identity.
+
+The result is `dist/Pocket_Ventures_Terrain_Lab_Debug.apk`, with inspection records
+in `evidence/godot/android/`. The `engineering_icon.svg` launcher marker is a
+temporary test badge, not approved game art.
+
+This APK is an authenticated client, with no bundled game server or access keys.
+For a future USB-connected workstation test, run the trial server, use
+`adb reverse tcp:8094 tcp:8094`, and enter the local tester key in the app's
+connection form. This is a proposed device-test procedure, not an executed phone
+test. A phone connecting to a cloud workstation instead needs an approved,
+reachable test endpoint. No such endpoint was deployed by this amendment.
+
 ## Remaining gates and limits
 
 - This demonstrates client terrain residency in a four-chunk fixture. Server
@@ -164,12 +233,12 @@ and observed desktop timings cannot establish Android performance.
   The existing server sends full-world snapshots and stores one JSON world record
   in SQLite. Entities/assets are not streamed by this amendment. No MMO capacity
   or bounded whole-world memory claim follows from these tests.
-- Publication still creates mesh and collision resources on the main thread.
+- Resource cooking still runs on the main thread, now spread over frames.
   Recorded desktop frame times exceed a 16.7 ms frame budget. No missing coverage
   in the sampled traversal does not establish consistently smooth frame pacing,
   especially on Android. Gate B's performance acceptance remains open.
-- No Android SDK/export templates, APK, physical-phone performance test, browser
-  export, hosting change or deployment was part of this trial.
+- Android packaging is verified; physical-phone testing, browser export, hosting
+  changes and deployment remain outside this completed slice.
 - The art demonstrates origin/scale/export/placement. Its visual style and quality
   still require owner review against the approved lightweight pixel-art direction.
 - These are developer terrain controls, not founder earthwork tool/haul/stamina
@@ -180,9 +249,10 @@ and observed desktop timings cannot establish Android performance.
 - Existing development access is synthetic identity. Do not expose this fixture
   or its keys as a production authentication system.
 
-This December 4 amendment extends the earlier candidate at
-`0de200dfc43d63d1bb2b07a17ee3de18e922367b`; that commit retains the first resident-chunk
-implementation and its evidence. The next work is Android export/device testing
-and frame-time profiling, then backend interest/delta updates and capacity work.
+This December 4 amendment extends streaming candidate
+`ea7df33866c1771960dd486e1c67bd6fcf618d8e`. That commit retains the previous pipeline
+and its evidence; `0de200dfc43d63d1bb2b07a17ee3de18e922367b` retains the first
+resident-chunk trial. Next is real-device testing with a reachable authoritative
+test server, then further profiling, backend interest/delta updates and capacity work.
 Hosting and authoritative documentation edits retain their separate authorization
 requirements. Main and the existing JavaScript comparison client remain unchanged.

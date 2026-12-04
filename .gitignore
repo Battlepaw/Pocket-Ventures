@@ -5,4 +5,7 @@ dist/
 access-keys.json
 godot/.godot/
 godot/*.tmp
+godot/export_credentials.cfg
 *.blend1
+__pycache__/
+*.pyc

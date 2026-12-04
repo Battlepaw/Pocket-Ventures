@@ -1,0 +1,19 @@
+{
+  "chunks_per_edit": 4,
+  "display": "X11",
+  "edit_latency_ms_max": 209.239,
+  "edit_latency_ms_p50": 134.543,
+  "edits": 16,
+  "engine": "4.7.2-stable (official)",
+  "failures": [],
+  "frame_ms_max": 158.569,
+  "frame_ms_p50": 47.116,
+  "frame_ms_p95": 141.965,
+  "frame_samples": 49,
+  "max_commit_ms": 97.678,
+  "publish_ms_max": 97.678,
+  "publish_ms_p50": 35.565,
+  "schema": 1,
+  "scope": "Matched four-chunk terrain-edit fixture; desktop CPU/OpenGL or headless as labeled; not Android",
+  "status": "PASS"
+}

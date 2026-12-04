@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-04T18:18:16.864Z",
+  "ranAt": "2026-12-04T20:22:52.730Z",
   "capture": "Actual X11 framebuffer, recorded during the passing graphical test",
   "scope": "Software desktop demonstration; not an Android performance test",
   "programs": [],
@@ -13,7 +13,7 @@
     }
   ],
   "format": {
-    "duration": "19.600000",
-    "size": "476434"
+    "duration": "43.200000",
+    "size": "692745"
   }
 }

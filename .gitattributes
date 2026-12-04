@@ -1,0 +1,2 @@
+# Preserve the whitespace emitted by executed-tool transcripts.
+evidence/**/*.log -whitespace

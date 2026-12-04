@@ -1,61 +1,61 @@
 ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
-13:17:20 | INFO: Starting glTF 2.0 export
-13:17:20 | INFO: Extracting primitive: Cube.010
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.011
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.012
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.013
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.018
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.019
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.009
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.008
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.002
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.001
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.006
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.007
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: roof_mesh
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.004
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.003
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.005
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.020
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.021
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.014
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.015
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.016
-13:17:20 | INFO: Primitives created: 1
-13:17:20 | INFO: Extracting primitive: Cube.017
-13:17:20 | INFO: Primitives created: 1
-13:17:21 | INFO: Finished glTF 2.0 export in 0.04448342323303223 s
+14:57:01 | INFO: Starting glTF 2.0 export
+14:57:01 | INFO: Extracting primitive: Cube.010
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.011
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.012
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.013
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.018
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.019
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.009
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.008
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.002
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.001
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.006
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.007
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: roof_mesh
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.004
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.003
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.005
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.020
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.021
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.014
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.015
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.016
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cube.017
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Finished glTF 2.0 export in 0.05338764190673828 s
 
-13:17:21 | INFO: Starting glTF 2.0 export
-13:17:21 | INFO: Extracting primitive: Cone
-13:17:21 | INFO: Primitives created: 1
-13:17:21 | INFO: Extracting primitive: Cone.001
-13:17:21 | INFO: Primitives created: 1
-13:17:21 | INFO: Extracting primitive: Cone.002
-13:17:21 | INFO: Primitives created: 1
-13:17:21 | INFO: Extracting primitive: Cylinder
-13:17:21 | INFO: Primitives created: 1
-13:17:21 | INFO: Finished glTF 2.0 export in 0.01405644416809082 s
+14:57:01 | INFO: Starting glTF 2.0 export
+14:57:01 | INFO: Extracting primitive: Cone
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cone.001
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cone.002
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Extracting primitive: Cylinder
+14:57:01 | INFO: Primitives created: 1
+14:57:01 | INFO: Finished glTF 2.0 export in 0.017271757125854492 s
 
 PV_ASSET_EXPORT {"schema": 1, "blender_version": "4.3.2", "status": "ENGINEERING FIXTURE; UNAPPROVED ART; NOT GAME CANON", "axis_mapping": "Blender (x,y,z) -> Godot (x,z,-y)", "assets": [{"id": "test.blender.building", "revision": "0.1", "status": "ENGINEERING FIXTURE; UNAPPROVED ART; NOT GAME CANON", "path": "building.glb", "bytes": 34524, "sha256": "d18fe137ef6a243c190b076870b87b4a7e3ce6a475982f7c0226b6f865bc4fec", "blender_bounds_z_up_m": {"min": [-0.24, -0.24, 0.0], "max": [4.24, 4.24, 3.86]}, "ground_origin_m": [0, 0, 0], "ground_anchor_node": "BuildingTrial_ground_origin", "source_collection": "PV_BUILDING", "nodes": 29, "mesh_count": 22, "units": "meters"}, {"id": "test.blender.tree", "revision": "0.1", "status": "ENGINEERING FIXTURE; UNAPPROVED ART; NOT GAME CANON", "path": "tree.glb", "bytes": 9848, "sha256": "915b886a8b5bea26d789ebf2c88a4bae76144fc707670f52f2c69111e82f1365", "blender_bounds_z_up_m": {"min": [-1.488003, -1.394294, 0.0], "max": [1.462392, 1.507098, 4.36]}, "ground_origin_m": [0, 0, 0], "ground_anchor_node": "TreeTrial_ground_origin", "source_collection": "PV_TREE", "nodes": 7, "mesh_count": 4, "units": "meters"}]}
 Blender 4.3.2

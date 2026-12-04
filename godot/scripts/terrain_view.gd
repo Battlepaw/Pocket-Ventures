@@ -24,6 +24,8 @@ var resident_revisions: Dictionary = {}
 var wanted: Dictionary = {}
 var jobs: Dictionary = {}
 var prepared: Dictionary = {}
+var staged: Dictionary = {}
+var chunk_material: StandardMaterial3D
 var has_world: bool = false
 var explicit_interest: bool = false
 var rebuild_count: int = 0
@@ -35,6 +37,14 @@ var peak_resident: int = 0
 var batch_count: int = 0
 var last_rebuild_ms: float = 0.0
 var max_commit_ms: float = 0.0
+var last_stage_ms: float = 0.0
+var max_stage_ms: float = 0.0
+var max_pipeline_ms: float = 0.0
+var stage_count: int = 0
+var discarded_staged: int = 0
+var peak_staged: int = 0
+var max_builds_per_frame: int = 0
+var last_stage_frame: int = -1
 
 static func chunks_for_regions(regions: Array) -> Dictionary:
 	var result: Dictionary = {}
@@ -90,6 +100,7 @@ func update_world(world: Dictionary) -> void:
 	for coordinate in dirty:
 		revisions[coordinate] = int(revisions.get(coordinate, 0)) + 1
 		prepared.erase(coordinate)
+		_discard_staged(coordinate)
 	# Workers' snapshot dictionaries are never mutated after dispatch.
 	previous = terrain.duplicate()
 	previous_cover = cover.duplicate()
@@ -97,7 +108,11 @@ func update_world(world: Dictionary) -> void:
 	_pump()
 
 func _process(_delta: float) -> void:
+	var started: int = Time.get_ticks_usec()
 	_pump()
+	_stage_one()
+	_publish_if_ready()
+	max_pipeline_ms = maxf(max_pipeline_ms, (Time.get_ticks_usec() - started) / 1000.0)
 
 func _prune() -> void:
 	for coordinate in chunks.keys():
@@ -110,6 +125,15 @@ func _prune() -> void:
 	for coordinate in prepared.keys():
 		if not wanted.has(coordinate):
 			prepared.erase(coordinate)
+	for coordinate in staged.keys():
+		if not wanted.has(coordinate):
+			_discard_staged(coordinate)
+
+func _discard_staged(coordinate: Vector2i) -> void:
+	if staged.has(coordinate):
+		staged[coordinate].body.free()
+		staged.erase(coordinate)
+		discarded_staged += 1
 
 func _pump() -> void:
 	if not has_world:
@@ -127,15 +151,11 @@ func _pump() -> void:
 			prepared[coordinate] = {"revision": job.revision, "data": job.data}
 		else:
 			rejected_jobs += 1
-	var dirty: Array[Vector2i] = []
-	var all_prepared: bool = true
 	for coordinate in wanted:
 		if chunks.has(coordinate) and resident_revisions.get(coordinate, -1) == revisions.get(coordinate, 0):
 			continue
-		dirty.append(coordinate)
-		if prepared.has(coordinate):
+		if prepared.has(coordinate) or staged.has(coordinate):
 			continue
-		all_prepared = false
 		if jobs.has(coordinate) or jobs.size() >= MAX_JOBS:
 			continue
 		var job := ChunkJob.new()
@@ -146,24 +166,51 @@ func _pump() -> void:
 		var id: int = WorkerThreadPool.add_task(job.run, false, "Pocket Ventures terrain")
 		jobs[coordinate] = {"id": id, "job": job}
 		peak_jobs = maxi(peak_jobs, jobs.size())
-	if not dirty.is_empty() and all_prepared:
+
+func _stage_one() -> void:
+	# Spread main-thread resource cooking over frames; keep inactive bodies off-tree.
+	var frame: int = Engine.get_process_frames()
+	if last_stage_frame == frame:
+		return
+	for coordinate in prepared.keys():
+		if not wanted.has(coordinate) or staged.has(coordinate):
+			continue
+		var payload: Dictionary = prepared[coordinate]
+		var started: int = Time.get_ticks_usec()
+		var body: StaticBody3D = _make_body(coordinate, payload.data)
+		staged[coordinate] = {"revision": payload.revision, "body": body}
+		prepared.erase(coordinate)
+		last_stage_ms = (Time.get_ticks_usec() - started) / 1000.0
+		max_stage_ms = maxf(max_stage_ms, last_stage_ms)
+		last_stage_frame = frame
+		max_builds_per_frame = maxi(max_builds_per_frame, 1)
+		stage_count += 1
+		peak_staged = maxi(peak_staged, staged.size())
+		return
+
+func _publish_if_ready() -> void:
+	var dirty: Array[Vector2i] = []
+	for coordinate in wanted:
+		if chunks.has(coordinate) and resident_revisions.get(coordinate,-1) == revisions.get(coordinate,0):
+			continue
+		if not staged.has(coordinate):
+			return
+		dirty.append(coordinate)
+	if not dirty.is_empty():
 		_publish(dirty)
 
 func _publish(dirty: Array[Vector2i]) -> void:
 	var started: int = Time.get_ticks_usec()
-	var replacements: Dictionary = {}
-	for coordinate in dirty:
-		replacements[coordinate] = _make_body(coordinate, prepared[coordinate].data)
 	# No awaits: adjoining resident meshes and colliders change in one main-thread batch.
 	for coordinate in dirty:
 		if chunks.has(coordinate):
 			remove_child(chunks[coordinate])
 			chunks[coordinate].free()
-		var body: StaticBody3D = replacements[coordinate]
+		var body: StaticBody3D = staged[coordinate].body
 		add_child(body)
 		chunks[coordinate] = body
-		resident_revisions[coordinate] = prepared[coordinate].revision
-		prepared.erase(coordinate)
+		resident_revisions[coordinate] = staged[coordinate].revision
+		staged.erase(coordinate)
 		rebuild_count += 1
 	batch_count += 1
 	peak_resident = maxi(peak_resident, chunks.size())
@@ -177,11 +224,12 @@ func _make_body(coordinate: Vector2i, data: Dictionary) -> StaticBody3D:
 	body.collision_layer = 1
 	var instance := MeshInstance3D.new()
 	instance.mesh = Geometry.mesh_from_prepared(data)
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 1.0
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	instance.material_override = material
+	if chunk_material == null:
+		chunk_material = StandardMaterial3D.new()
+		chunk_material.vertex_color_use_as_albedo = true
+		chunk_material.roughness = 1.0
+		chunk_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	instance.material_override = chunk_material
 	body.add_child(instance)
 	var collider := CollisionShape3D.new()
 	collider.shape = Geometry.collider_from_faces(data.vertices)
@@ -196,7 +244,7 @@ func wait_until_idle(timeout_seconds: float = 10.0) -> bool:
 		for coordinate in wanted:
 			if not chunks.has(coordinate) or resident_revisions.get(coordinate, -1) != revisions.get(coordinate, 0):
 				missing = true
-		if not missing and jobs.is_empty() and prepared.is_empty():
+		if not missing and jobs.is_empty() and prepared.is_empty() and staged.is_empty():
 			return true
 		await get_tree().process_frame
 	return false
@@ -205,3 +253,5 @@ func _exit_tree() -> void:
 	for task in jobs.values():
 		WorkerThreadPool.wait_for_task_completion(task.id)
 	jobs.clear()
+	for coordinate in staged.keys():
+		_discard_staged(coordinate)

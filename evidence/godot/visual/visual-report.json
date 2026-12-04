@@ -97,22 +97,35 @@
       "residentChunks": 4,
       "unloads": 8,
       "width": 390,
-      "worldVersion": 29.0
+      "worldVersion": 30.0
+    },
+    {
+      "cameraTurn": 0,
+      "height": 2340,
+      "path": "android-density-layout.png",
+      "residentChunks": 4,
+      "unloads": 8,
+      "width": 1080,
+      "worldVersion": 30.0
     }
   ],
-  "checks": 58,
+  "checks": 76,
+  "density_scope": "Desktop simulation of logical scaling and safe-area insets; no Android device execution",
   "engine": "4.7.2-stable (official)",
   "failures": [],
+  "pacing_scope": "Functional scenario includes captures and window/density changes; use performance/comparison.json for matched timing",
   "renderer": "Compatibility / actual OpenGL; desktop software renderer; not Android or browser performance",
   "status": "PASS",
   "streaming": {
     "continuous_traversal_wait_frames": 0,
-    "frame_ms_max": 103.781,
-    "frame_ms_p50": 29.1666666666667,
-    "frame_ms_p95": 49.8080000000001,
-    "max_terrain_commit_ms": 37.365,
+    "frame_ms_max": 145.037333333333,
+    "frame_ms_p50": 66.613,
+    "frame_ms_p95": 101.636,
+    "max_terrain_commit_ms": 0.238,
+    "max_terrain_pipeline_ms": 59.31,
+    "max_terrain_stage_ms": 59.248,
     "missing_coverage_frames": 0,
-    "observed_frames": 527
+    "observed_frames": 545
   },
   "suite": "native-rendered-client"
 }

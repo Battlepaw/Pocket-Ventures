@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Pocket Ventures Debug, O=Development, C=US
+Signer #1 certificate SHA-256 digest: 5067a9424226f06a7daea18f14cc8ac379f34cd7669f595ec526b7b8aed67a3f
+Signer #1 certificate SHA-1 digest: 34d8a0aaf70f421e83392acf928f431a77296abe
+Signer #1 certificate MD5 digest: 83cb8eb884e74cef0a66fecfa158ff45
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: ca63c392dfd9f40ae8a9767e7fdb50a64b73192c4e953618e1ebde5265a94768
+Signer #1 public key SHA-1 digest: edab4c64d5eeab9207a21b44b7ec43c16ab9e6eb
+Signer #1 public key MD5 digest: cc891cfef26716d5a6397530df1ea36c

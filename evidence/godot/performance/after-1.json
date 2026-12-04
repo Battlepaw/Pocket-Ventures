@@ -1,0 +1,23 @@
+{
+  "chunks_per_edit": 4,
+  "display": "X11",
+  "edit_latency_ms_max": 272.7,
+  "edit_latency_ms_p50": 205.776,
+  "edits": 16,
+  "engine": "4.7.2-stable (official)",
+  "failures": [],
+  "frame_ms_max": 77.712,
+  "frame_ms_p50": 37.707,
+  "frame_ms_p95": 65.17,
+  "frame_samples": 101,
+  "max_builds_per_frame": 1,
+  "max_commit_ms": 0.318,
+  "max_pipeline_ms": 42.315,
+  "max_stage_ms": 41.43,
+  "peak_staged": 4,
+  "publish_ms_max": 0.318,
+  "publish_ms_p50": 0.204,
+  "schema": 1,
+  "scope": "Matched four-chunk terrain-edit fixture; desktop CPU/OpenGL or headless as labeled; not Android",
+  "status": "PASS"
+}

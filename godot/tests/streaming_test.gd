@@ -6,6 +6,14 @@ var checks: int = 0
 var failures: Array = []
 var view
 var batches: Array = []
+var previous_stage_count: int = 0
+var observed_builds_per_frame: int = 0
+
+func _process(_delta: float) -> bool:
+	if is_instance_valid(view):
+		observed_builds_per_frame = maxi(observed_builds_per_frame,view.stage_count-previous_stage_count)
+		previous_stage_count = view.stage_count
+	return false
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -115,13 +123,50 @@ func _run() -> void:
 	check(batches.size() == 1 and batches[0].size() == 4, "Only the latest complete adjoining batch becomes visible")
 	check_height(Vector2(128.5,128.5), terrain)
 
+	# A revision can overtake resources already cooked but not yet published.
+	batches.clear()
+	terrain["32,32"] += 100
+	view.update_world({"terrain":terrain,"cover":cover})
+	var deadline: int = Time.get_ticks_msec()+5000
+	while view.staged.is_empty() and Time.get_ticks_msec()<deadline:
+		await process_frame
+	check(not view.staged.is_empty(), "An inactive replacement exists before atomic publication")
+	var staged_ids: Array = []
+	for entry in view.staged.values():
+		staged_ids.append(entry.body.get_instance_id())
+		check(not entry.body.is_inside_tree(), "Prepared replacement has no active world or collision")
+	var discarded_before: int = view.discarded_staged
+	terrain["32,32"] += 100
+	view.update_world({"terrain":terrain,"cover":cover})
+	check(view.discarded_staged>discarded_before, "New authoritative revision discards obsolete cooked resources")
+	for id in staged_ids:
+		check(not is_instance_id_valid(id), "Superseded inactive body is freed")
+	await settle()
+	check(batches.size()==1 and batches[0].size()==4, "Cooked-resource cancellation still publishes only the latest complete edit")
+	check_height(Vector2(128.5,128.5),terrain)
+
 	# Repeated visits and rapid reversals have bounded residency and drain worker resources.
 	for index in range(16):
 		var centers: Array[Vector2] = [Vector2(64,64),Vector2(192,64),Vector2(192,192),Vector2(64,192)]
 		view.set_interest([interest(centers[index % 4])])
 		await settle()
 		check(view.chunks.size() == 1 and view.get_child_count() == 1, "Repeated distant visits retain one body")
-		check(view.jobs.is_empty() and view.prepared.is_empty(), "Completed visits leave no pending payloads")
+		check(view.jobs.is_empty() and view.prepared.is_empty() and view.staged.is_empty(), "Completed visits leave no pending payloads")
+	# Unloading while replacements are staged also frees off-tree nodes.
+	view.set_interest([Rect2(0,0,256,256)])
+	view.update_world({"terrain":terrain,"cover":cover})
+	deadline = Time.get_ticks_msec()+5000
+	while view.staged.is_empty() and Time.get_ticks_msec()<deadline:
+		await process_frame
+	staged_ids.clear()
+	for entry in view.staged.values():
+		staged_ids.append(entry.body.get_instance_id())
+	check(not staged_ids.is_empty(), "Distant loading has staged resources to cancel")
+	view.set_interest([])
+	await settle()
+	for id in staged_ids:
+		check(not is_instance_id_valid(id), "Interest change frees unpublished bodies")
+	check(view.staged.is_empty() and view.get_child_count()==0, "Cancelled loading leaves no active or inactive body backlog")
 	view.set_interest([Rect2(-20,-20,24,24)])
 	await settle()
 	check(view.chunks.size() == 1 and view.chunks.has(Vector2i(0,0)), "Finite boundary clips to existing chunk coordinates")
@@ -131,10 +176,13 @@ func _run() -> void:
 	check(view.worker_jobs > 0, "Chunk preparation actually ran in WorkerThreadPool")
 	check(view.peak_jobs <= 2, "Preparation is bounded to two concurrent chunk jobs")
 	check(view.peak_resident <= 4, "Residency never exceeds this four-chunk finite fixture")
+	check(observed_builds_per_frame==1, "Independent frame sampling observes at most one resource build per frame")
 	print("PV_RESULT " + JSON.stringify({"suite":"terrain-streaming","checks":checks,"failures":failures,
 		"status":"PASS" if failures.is_empty() else "FAIL","engine":Engine.get_version_info().string,
 		"worker_jobs":view.worker_jobs,"rejected_stale_jobs":view.rejected_jobs,"unloads":view.unload_count,
 		"peak_resident":view.peak_resident,"peak_jobs":view.peak_jobs,"max_main_thread_commit_ms":view.max_commit_ms,
+		"max_resource_stage_ms":view.max_stage_ms,"max_pipeline_ms":view.max_pipeline_ms,
+		"discarded_staged":view.discarded_staged,"observed_builds_per_frame":observed_builds_per_frame,
 		"scope":"64x64-cell client mesh/collision streaming; full-world HTTP snapshots remain; not Android timing"}))
 	view.free()
 	quit(0 if failures.is_empty() else 1)

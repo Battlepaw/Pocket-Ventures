@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "ranAt": "2026-12-04T18:17:17.620Z",
+  "ranAt": "2026-12-04T19:56:58.584Z",
   "baseline": "59100cc840845abc79388ac038d6f2adad9983ae",
   "node": "v24.22.3",
   "suites": [
@@ -32,18 +32,22 @@
       "suite": "geometry-and-physics"
     },
     {
-      "checks": 125,
+      "checks": 138,
+      "discarded_staged": 2,
       "engine": "4.7.2-stable (official)",
       "failures": [],
-      "max_main_thread_commit_ms": 33.281,
+      "max_main_thread_commit_ms": 0.482,
+      "max_pipeline_ms": 35.687,
+      "max_resource_stage_ms": 35.64,
+      "observed_builds_per_frame": 1,
       "peak_jobs": 2,
       "peak_resident": 4,
-      "rejected_stale_jobs": 2,
+      "rejected_stale_jobs": 6,
       "scope": "64x64-cell client mesh/collision streaming; full-world HTTP snapshots remain; not Android timing",
       "status": "PASS",
       "suite": "terrain-streaming",
       "unloads": 23,
-      "worker_jobs": 33
+      "worker_jobs": 44
     },
     {
       "checks": 21,
